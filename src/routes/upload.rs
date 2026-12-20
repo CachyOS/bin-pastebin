@@ -1,6 +1,6 @@
 use rocket::data::{Data, ToByteUnit};
 
-use std::{fs, path::Path};
+use std::path::Path;
 
 use crate::get_parsed_args;
 use crate::models::paste_id::PasteId;
@@ -44,10 +44,7 @@ pub async fn upload(mut paste: Data<'_>) -> Result<String, &str> {
     let id = PasteId::new(7, &file);
     let filepath = Path::new(&args.upload).join(format!("{id}", id = id));
     let url = format!("/p/{id}", id = id);
-    if filepath.is_file() {
-        return Ok(url);
-    }
-    if fs::write(&filepath, file).is_err() {
+    if crate::retention::save(&filepath, &file).is_err() {
         return Err("FILE_UPLOAD_FAILED");
     }
     Ok(url)

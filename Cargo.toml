@@ -22,3 +22,5 @@ mime_guess = "2"
 version = "0.3"
 features = ["tera"]
 
+[dev-dependencies]
+tempfile = "3"

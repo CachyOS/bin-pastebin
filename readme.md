@@ -8,6 +8,17 @@ extremely easy to deploy.
 
 Try it out on: https://paste.cachyos.org
 
+## Paste retention
+
+Pastes expire 30 days after their file modification time. Reading a paste or
+uploading identical content while it is still available does not extend its
+lifetime. Expired pastes return HTTP 404 and are deleted at startup and daily.
+
+**The first startup deletes existing pastes aged 30 days or more.** Use a
+dedicated upload directory. Cleanup treats regular files named with six
+alphanumeric characters or seven lowercase hex digits as pastes. Purge any
+previously cached pastes at the reverse proxy when upgrading.
+
 ## Clients
 
 > Unlike the original project which basically allow you to upload anything, this is a true pastebin that only allows uploading text files (files with mimetype `text` and some other text files like json, etc.), see [upload.rs](src/routes/upload.rs) for more information.

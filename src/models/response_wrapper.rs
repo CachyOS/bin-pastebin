@@ -69,16 +69,13 @@ impl<'r, 'o: 'r, R: Responder<'r, 'o>> Responder<'r, 'o>
             PrettyPasteContentResponse(sup, modified) => response
                 .join(sup.respond_to(request)?)
                 .raw_header("Last-Modified", http_strftime(modified))
-                .raw_header(
-                    "Cache-Control",
-                    "max-age=604800, stale-while-revalidate=86400",
-                )
+                .raw_header("Cache-Control", "no-store")
                 .ok(),
 
             RawPasteContentResponse(sup, modified, mimetype) => response
                 .join(sup.respond_to(request)?)
                 .raw_header("Last-Modified", http_strftime(modified))
-                .raw_header("Cache-Control", "max-age=604800, immutable")
+                .raw_header("Cache-Control", "no-store")
                 .raw_header("Content-Type", mimetype)
                 .ok(),
 

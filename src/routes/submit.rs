@@ -1,6 +1,6 @@
 use rocket::{form::Form, response::Redirect};
 
-use std::{fs, path::Path};
+use std::path::Path;
 
 use crate::get_upload_dir;
 use crate::models::paste_id::PasteId;
@@ -20,11 +20,8 @@ pub async fn submit(paste: Form<PasteIdForm>) -> Redirect {
     let ext = &paste.ext;
     let url = format!("/p/{id}.{ext}", id = id, ext = ext);
 
-    if filepath.is_file() {
-        return Redirect::to(url);
-    }
-
-    fs::write(&filepath, content).expect("Unable to write to the file");
+    crate::retention::save(&filepath, content.as_bytes())
+        .expect("Unable to write to the file");
 
     Redirect::to(url)
 }
