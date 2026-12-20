@@ -12,7 +12,9 @@ Try it out on: https://paste.cachyos.org
 
 Pastes expire 30 days after their file modification time. Reading a paste or
 uploading identical content while it is still available does not extend its
-lifetime. Expired pastes return HTTP 404 and are deleted at startup and daily.
+lifetime. The server returns HTTP 404 for expired pastes and deletes them at
+startup and daily. Browsers and proxies may still serve previously cached
+copies under the existing seven-day cache policy.
 
 **The first startup deletes existing pastes aged 30 days or more.** Use a
 dedicated upload directory. Cleanup treats regular files named with six

@@ -25,19 +25,13 @@ pub async fn retrieve_inner(id: &str, ext: &str) -> ResponseWrapper<File> {
         None => "text/plain",
         Some(v) => v,
     };
-    let modified_date =
-        match std::fs::metadata(&filepath).and_then(|m| m.modified()) {
-            Ok(v) if crate::retention::expired(v) => {
-                return ResponseWrapper::not_found(id);
-            }
-            Ok(v) => v,
-            Err(e) if e.kind() == NotFound => {
-                return ResponseWrapper::not_found(id);
-            }
-            Err(e) => {
-                return ResponseWrapper::server_error(e.to_string());
-            }
-        };
+    let modified_date = match crate::retention::live_modified(&filepath) {
+        Ok(v) => v,
+        Err(e) if e.kind() == NotFound => {
+            return ResponseWrapper::not_found(id)
+        }
+        Err(e) => return ResponseWrapper::server_error(e.to_string()),
+    };
 
     let file = match File::open(&filepath) {
         Ok(v) => v,

@@ -17,10 +17,8 @@ blake3 = "1.3"
 time = { version = "0.3", features = ["formatting"] }
 serde = { version = "1", features = ["derive"] }
 mime_guess = "2"
+tempfile = "3"
 
 [dependencies.rocket_dyn_templates]
 version = "0.3"
 features = ["tera"]
-
-[dev-dependencies]
-tempfile = "3"

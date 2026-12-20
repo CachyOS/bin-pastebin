@@ -1,9 +1,6 @@
-use rocket::{form::Form, response::Redirect};
+use rocket::{form::Form, http::Status, response::Redirect};
 
-use std::path::Path;
-
-use crate::get_upload_dir;
-use crate::models::paste_id::PasteId;
+use crate::{get_upload_dir, retention};
 
 #[derive(FromForm)]
 pub struct PasteIdForm {
@@ -12,16 +9,10 @@ pub struct PasteIdForm {
 }
 
 #[post("/submit", data = "<paste>")]
-pub async fn submit(paste: Form<PasteIdForm>) -> Redirect {
-    let content = &paste.content;
-    let id = PasteId::new(7, content.as_bytes());
-
-    let filepath = Path::new(&get_upload_dir()).join(format!("{id}", id = id));
-    let ext = &paste.ext;
-    let url = format!("/p/{id}.{ext}", id = id, ext = ext);
-
-    crate::retention::save(&filepath, content.as_bytes())
-        .expect("Unable to write to the file");
-
-    Redirect::to(url)
+pub async fn submit(paste: Form<PasteIdForm>) -> Result<Redirect, Status> {
+    let PasteIdForm { content, ext } = paste.into_inner();
+    let id = retention::save(get_upload_dir(), content.into_bytes())
+        .await
+        .map_err(|_| Status::InternalServerError)?;
+    Ok(Redirect::to(format!("/p/{id}.{ext}")))
 }
