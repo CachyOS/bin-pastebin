@@ -1,6 +1,5 @@
 use rocket::response::Redirect;
 use rocket_dyn_templates::Template;
-use std::fs;
 
 use std::collections::HashMap;
 use std::io::ErrorKind::{InvalidData, NotFound};
@@ -33,16 +32,13 @@ pub async fn pretty_retrieve_inner(
 ) -> ResponseWrapper<Template> {
     let filepath = Path::new(&get_upload_dir()).join(id);
 
-    let modified_date =
-        match fs::metadata(&filepath).and_then(|m| m.modified()) {
-            Ok(v) => v,
-            Err(e) if e.kind() == NotFound => {
-                return ResponseWrapper::not_found(id);
-            }
-            Err(e) => {
-                return ResponseWrapper::server_error(e.to_string());
-            }
-        };
+    let modified_date = match crate::retention::live_modified(&filepath) {
+        Ok(v) => v,
+        Err(e) if e.kind() == NotFound => {
+            return ResponseWrapper::not_found(id)
+        }
+        Err(e) => return ResponseWrapper::server_error(e.to_string()),
+    };
 
     let contents = match get_pretty_body(&filepath, ext) {
         Ok(v) => v,
@@ -65,7 +61,7 @@ pub async fn pretty_retrieve_inner(
     map.insert("body", contents);
     let rendered = Template::render("pretty.html", &map);
 
-    match tree_magic::match_filepath("text/plain", &filepath) {
+    match tree_magic_mini::match_filepath("text/plain", &filepath) {
         true => {
             ResponseWrapper::pretty_paste_response(rendered, modified_date)
         }

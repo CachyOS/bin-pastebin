@@ -5,13 +5,15 @@ use std::{fs, net::IpAddr, path::PathBuf};
 use clap::Parser;
 use once_cell::sync::Lazy;
 use rocket::{
+    fairing::AdHoc,
     figment::{providers::Env, Figment},
     shield::{NoSniff, Shield},
 };
-use rocket_dyn_templates::{tera::Tera, Template};
+use rocket_dyn_templates::{tera::Tera, Templating};
 use rust_embed::RustEmbed;
 
 mod models;
+mod retention;
 mod routes;
 
 const BINARY_VERSION: &str =
@@ -113,7 +115,10 @@ fn rocket() -> _ {
             ],
         )
         .attach(shield)
-        .attach(Template::custom(|engines| {
+        .attach(AdHoc::on_liftoff("Paste expiry", move |rocket| {
+            Box::pin(retention::start(args.upload, rocket.shutdown()))
+        }))
+        .attach(Templating::init(|engines| {
             setup_tera_engine(&mut engines.tera)
         }))
 }
