@@ -8,7 +8,7 @@ use rocket::{
     figment::{providers::Env, Figment},
     shield::{NoSniff, Shield},
 };
-use rocket_dyn_templates::{tera::Tera, Template};
+use rocket_dyn_templates::{tera::Tera, Templating};
 use rust_embed::RustEmbed;
 
 mod models;
@@ -113,7 +113,7 @@ fn rocket() -> _ {
             ],
         )
         .attach(shield)
-        .attach(Template::custom(|engines| {
+        .attach(Templating::init(|engines| {
             setup_tera_engine(&mut engines.tera)
         }))
 }

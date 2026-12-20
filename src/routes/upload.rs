@@ -23,12 +23,11 @@ pub async fn upload(mut paste: Data<'_>) -> Result<String, &str> {
     let file_partial = paste
         .peek(args.binary_upload_limit.mebibytes().as_u64() as usize)
         .await;
-    let mime = tree_magic::from_u8(file_partial);
+    let mime = tree_magic_mini::from_u8(file_partial);
     println!("{}", mime);
 
-    if BLACKLIST.contains(&mime.as_str())
-        || (!mime.contains("text")
-            && !SUPPORTED_MIMETYPES.contains(&mime.as_str()))
+    if BLACKLIST.contains(&mime)
+        || (!mime.contains("text") && !SUPPORTED_MIMETYPES.contains(&mime))
     {
         return Err("UNSUPPORTED_MIMETYPE");
     }

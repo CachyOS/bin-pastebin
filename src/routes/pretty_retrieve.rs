@@ -65,7 +65,7 @@ pub async fn pretty_retrieve_inner(
     map.insert("body", contents);
     let rendered = Template::render("pretty.html", &map);
 
-    match tree_magic::match_filepath("text/plain", &filepath) {
+    match tree_magic_mini::match_filepath("text/plain", &filepath) {
         true => {
             ResponseWrapper::pretty_paste_response(rendered, modified_date)
         }

@@ -1,6 +1,6 @@
 use std::fs;
-use std::path::Path;
 use std::io::Cursor;
+use std::path::Path;
 
 use syntect::highlighting::ThemeSet;
 use syntect::html::highlighted_html_for_string;
